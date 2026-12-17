@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI Arena — Competitive AI Engineering</title>
+  <meta
+    name="description"
+    content="Competitive installable mobile game for mastering AI Engineering through ranked 1v1 duels, Python bug hunts, math sprints, and spaced-repetition breakdowns."
+  />
+  <meta name="theme-color" content="#0c0f13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AI Arena" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Compact Native App Top Bar -->
+    <header class="app-topbar">
+      <div class="brand-cluster">
+        <img src="icons/icon-192.png" alt="AI Arena" class="brand-icon" width="30" height="30" />
+        <div class="brand-text">
+          <span class="brand-title">AI ARENA</span>
+          <span id="top-elo-pill" class="top-elo-pill">1000 ELO</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="install-btn" class="install-pill">Install App</button>
+        <button type="button" id="sound-btn" class="icon-chip" aria-label="Mute sound">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content Frame -->
+    <main class="app-content">
+      <!-- ==================== TAB 1: ARENA HOME ==================== -->
+      <section id="tab-arena" class="tab-view" aria-label="Arena Home">
+        <div class="rank-hero-card">
+          <div class="rank-hero-top">
+            <div>
+              <span class="kicker">RANKED DIVISION</span>
+              <h1 id="rank-tier-name" class="rank-tier-name">Bronze II</h1>
+            </div>
+            <div class="rank-elo-box">
+              <span id="rank-elo-num" class="rank-elo-num">1000</span>
+              <span class="rank-elo-label">ELO</span>
+            </div>
+          </div>
+
+          <div class="rank-bar-track">
+            <div id="rank-progress-fill" class="rank-bar-fill" style="width: 60%"></div>
+          </div>
+          <div class="rank-bar-meta">
+            <span id="rank-next-text">30 ELO to Bronze I</span>
+          </div>
+
+          <div class="hero-stats-row">
+            <div class="hero-stat">
+              <span class="hero-stat-label">Record</span>
+              <strong id="home-wins">0W–0L</strong>
+            </div>
+            <div class="hero-stat">
+              <span class="hero-stat-label">Win Streak</span>
+              <strong id="home-streak">0</strong>
+            </div>
+            <div class="hero-stat">
+              <span class="hero-stat-label">Daily Run</span>
+              <strong id="home-daily-streak">0d</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Curriculum Scope Toggle -->
+        <div class="control-block">
+          <div class="block-head">
+            <span class="block-title">Match Curriculum</span>
+            <span class="block-hint">Tailored to AI Engineering Lab</span>
+          </div>
+          <div class="segmented-control">
+            <button type="button" id="scope-m12-btn" class="seg-btn is-active">
+              Mod 1–2 Focus
+              <span class="seg-sub">Math, LLMs & Agents</span>
+            </button>
+            <button type="button" id="scope-all-btn" class="seg-btn">
+              Full Track 1–6
+              <span class="seg-sub">+ RAG, PyTorch, LoRA</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tactical Match Stance -->
+        <div class="control-block">
+          <div class="block-head">
+            <span class="block-title">Match Stance</span>
+            <span class="block-hint">Risk vs. clock & damage</span>
+          </div>
+          <div id="stance-picker" class="stance-grid">
+            <button type="button" class="stance-btn is-active" data-stance="balanced">
+              <span class="stance-icon">⚖️</span>
+              <span class="stance-name">Balanced</span>
+              <span class="stance-meta">18s · 1.0×</span>
+            </button>
+            <button type="button" class="stance-btn" data-stance="aggressive">
+              <span class="stance-icon">⚔️</span>
+              <span class="stance-name">Aggressive</span>
+              <span class="stance-meta">13s · 1.4× dmg</span>
+            </button>
+            <button type="button" class="stance-btn" data-stance="defensive">
+              <span class="stance-icon">🛡️</span>
+              <span class="stance-name">Defensive</span>
+              <span class="stance-meta">23s · -40% dmg</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Ranked CTA -->
+        <button type="button" id="play-ranked-btn" class="cta-ranked">
+          <div class="cta-ranked-copy">
+            <span class="cta-ranked-kicker">HEAD-TO-HEAD · 7 ROUNDS</span>
+            <span class="cta-ranked-title">PLAY RANKED 1v1 DUEL</span>
+          </div>
+          <span class="cta-arrow">→</span>
+        </button>
+
+        <!-- Secondary Competitive Modes -->
+        <div class="mode-grid">
+          <button type="button" id="play-blitz-btn" class="mode-card">
+            <div class="mode-card-head">
+              <span class="mode-icon">⚡</span>
+              <span id="blitz-best-label" class="mode-badge">60s Sprint</span>
+            </div>
+            <div class="mode-title">60-Second Blitz</div>
+            <div class="mode-desc">Chain combos up to 5×. +2s per hit, -3s on miss.</div>
+          </button>
+
+          <button type="button" id="play-daily-btn" class="mode-card">
+            <div class="mode-card-head">
+              <span class="mode-icon">📅</span>
+              <span id="daily-status-badge" class="mode-badge is-gold">+25 ELO</span>
+            </div>
+            <div class="mode-title">Daily Gauntlet</div>
+            <div class="mode-desc">Fresh 6-round seeded rival match every day.</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: MODULE DRILLS ==================== -->
+      <section id="tab-drills" class="tab-view" aria-label="Module Drills" hidden>
+        <div id="weak-spot-card" class="weak-card">
+          <div class="weak-card-copy">
+            <span class="kicker">SPACED REPETITION</span>
+            <h2 class="section-heading">Weak-Spot Repair</h2>
+            <p id="weak-spot-desc" class="weak-desc"></p>
+          </div>
+          <button type="button" id="play-weak-btn" class="btn-gold-sm">Drill Weak Spots</button>
+        </div>
+
+        <div class="section-label-row">
+          <h2 class="section-heading-sm">AI Engineering Lab Modules</h2>
+          <span class="block-hint">Mastery per track</span>
+        </div>
+
+        <div id="module-list" class="module-list"></div>
+      </section>
+
+      <!-- ==================== TAB 3: RANKED LADDER ==================== -->
+      <section id="tab-ladder" class="tab-view" aria-label="Ranked Ladder" hidden>
+        <div class="section-label-row">
+          <h2 class="section-heading-sm">Division Standings</h2>
+          <span class="block-hint">Climb past 9 AI Rivals</span>
+        </div>
+        <div id="standings-list" class="standings-list"></div>
+
+        <div class="section-label-row" style="margin-top: 18px;">
+          <h2 class="section-heading-sm">Recent Match History</h2>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </section>
+
+      <!-- ==================== ACTIVE MATCH ARENA ==================== -->
+      <section id="view-match" class="match-view" aria-label="Active Match" hidden>
+        <div class="match-header">
+          <button type="button" id="match-exit-btn" class="exit-chip" aria-label="Leave match">✕ Exit</button>
+          <span id="match-mode-label" class="match-mode-label">Ranked 1v1 Duel</span>
+          <span id="match-round-badge" class="match-round-badge">R1/7</span>
+        </div>
+
+        <!-- Duel Scoreboard (Ranked / Daily) -->
+        <div id="duel-scoreboard" class="duel-scoreboard">
+          <div class="fighter-col is-player">
+            <div class="fighter-top">
+              <span class="fighter-name">YOU</span>
+              <span id="player-hp-text" class="fighter-hp">100 HP</span>
+            </div>
+            <div class="hp-track">
+              <div id="player-hp-fill" class="hp-fill is-player" style="width: 100%"></div>
+            </div>
+            <span id="player-combo-pill" class="combo-pill" hidden>2x STREAK</span>
+          </div>
+
+          <div class="vs-divider">VS</div>
+
+          <div class="fighter-col is-rival">
+            <div class="fighter-top">
+              <span id="rival-name-text" class="fighter-name">Kaito_Vec</span>
+              <span id="rival-hp-text" class="fighter-hp">100 HP</span>
+            </div>
+            <div class="hp-track">
+              <div id="rival-hp-fill" class="hp-fill is-rival" style="width: 100%"></div>
+            </div>
+            <div class="rival-race-row">
+              <span id="rival-elo-text" class="rival-elo-mini">1015 ELO</span>
+              <span id="rival-race-text" class="rival-race-text">analyzing...</span>
+            </div>
+            <div class="rival-race-track">
+              <div id="rival-race-fill" class="rival-race-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Blitz / Drill Scoreboard -->
+        <div id="blitz-scoreboard" class="blitz-scoreboard" hidden>
+          <div class="blitz-cell">
+            <span class="blitz-label">Score</span>
+            <strong id="blitz-score-val">0</strong>
+          </div>
+          <div class="blitz-cell">
+            <span class="blitz-label">Multiplier</span>
+            <strong id="blitz-combo-val" class="is-gold">x1</strong>
+          </div>
+          <div class="blitz-cell">
+            <span class="blitz-label">Progress</span>
+            <strong id="blitz-answered-val">0/0</strong>
+          </div>
+        </div>
+
+        <!-- Live Countdown Bar -->
+        <div class="clock-bar-wrap">
+          <div class="clock-track">
+            <div id="match-timer-fill" class="clock-fill" style="width: 100%"></div>
+          </div>
+          <span id="match-timer-val" class="clock-val">18.0s</span>
+        </div>
+
+        <!-- Interactive Challenge Stage -->
+        <article id="challenge-card" class="challenge-card">
+          <div class="q-meta-row">
+            <span id="q-type-tag" class="q-type-tag">ARCHITECT CALL</span>
+            <span id="q-topic-tag" class="q-topic-tag">Softmax Stability</span>
+          </div>
+
+          <p id="q-prompt" class="q-prompt"></p>
+
+          <div id="q-formula" class="q-formula" hidden></div>
+          <div id="q-code-block" class="q-code-block" hidden></div>
+          <div id="q-options" class="q-options"></div>
+
+          <div id="q-feedback-banner" class="q-feedback-banner" hidden>
+            <div id="q-feedback-headline" class="feedback-headline"></div>
+            <p id="q-feedback-explain" class="feedback-explain"></p>
+            <button type="button" id="q-next-btn" class="btn-next-round">Next Round →</button>
+          </div>
+        </article>
+
+        <!-- Tactical Power-Up Bar -->
+        <div id="power-bar" class="power-bar">
+          <button type="button" id="power-prune-btn" class="power-btn">✂️ Prune (1)</button>
+          <button type="button" id="power-clock-btn" class="power-btn">⏱️ +7s (1)</button>
+          <button type="button" id="match-stance-cycle-btn" class="power-btn is-stance">⚖️ Balanced</button>
+        </div>
+      </section>
+
+      <!-- ==================== POST-MATCH SUMMARY & FILM ROOM ==================== -->
+      <section id="view-summary" class="summary-view" aria-label="Match Breakdown" hidden>
+        <div class="summary-hero">
+          <span id="summary-badge" class="summary-badge is-win">VICTORY</span>
+          <h2 id="summary-title" class="summary-title">You defeated Kaito_Vec</h2>
+          <p id="summary-subtitle" class="summary-subtitle"></p>
+          <div id="summary-elo-box" class="summary-elo-box"></div>
+          <div id="summary-stats" class="summary-stats"></div>
+        </div>
+
+        <div class="summary-actions">
+          <button type="button" id="summary-rematch-btn" class="cta-rematch">Play Again</button>
+          <button type="button" id="summary-home-btn" class="btn-secondary-wide">Back to Arena</button>
+        </div>
+
+        <div class="section-label-row" style="margin-top: 16px;">
+          <h3 class="section-heading-sm">Tactical Film Room</h3>
+          <span class="block-hint">Missed plays expanded first</span>
+        </div>
+        <div id="summary-film-list" class="film-list"></div>
+      </section>
+    </main>
+
+    <!-- Native Mobile Bottom Tab Navigation -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation">
+      <button type="button" class="nav-tab is-active" data-tab="arena">
+        <span class="nav-icon">⚔️</span>
+        <span class="nav-label">Arena</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="drills">
+        <span class="nav-icon">🎯</span>
+        <span class="nav-label">Drills</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="ladder">
+        <span class="nav-icon">🏆</span>
+        <span class="nav-label">Ladder</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Install on Phone Modal -->
+  <div id="install-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="install-heading" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="install-heading" class="modal-title">Install AI Arena on Your Phone</h2>
+          <p class="modal-sub">Runs full-screen like a native app & works offline</p>
+        </div>
+        <button type="button" id="install-modal-close" class="icon-chip" aria-label="Close">✕</button>
+      </div>
+
+      <div id="native-install-row" class="native-install-row" hidden>
+        <button type="button" id="trigger-native-install-btn" class="cta-rematch" style="width: 100%;">
+          Install AI Arena Now (1 Tap)
+        </button>
+      </div>
+
+      <div class="install-steps-box">
+        <div class="install-os">
+          <strong>Android (Chrome)</strong>
+          <ol>
+            <li>Open this link in <strong>Chrome</strong>.</li>
+            <li>Tap the <strong>⋮ menu</strong> (top-right) → <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+          </ol>
+        </div>
+        <div class="install-os">
+          <strong>iPhone (Safari)</strong>
+          <ol>
+            <li>Open this link in <strong>Safari</strong>.</li>
+            <li>Tap the <strong>Share</strong> icon (bottom bar) → <strong>Add to Home Screen</strong>.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/questions.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
